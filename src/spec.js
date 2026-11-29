@@ -75,8 +75,8 @@ describe('.__getMonacoInstance', () => {
   });
 
   // test 2 - check if `__getMonacoInstance` returns `null`
-  // as the initialization (.init) wasn't triggered
+  // as the initialization (.init) wasn't triggered and no instance was provided
   test('should return null', () => {
-    expect(loader.__getMonacoInstance()).toBe(undefined);
+    expect(loader.__getMonacoInstance()).toBe(null);
   });
 });

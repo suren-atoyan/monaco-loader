@@ -9,8 +9,12 @@ function makeCancelable(promise) {
   let hasCanceled_ = false;
 
   const wrappedPromise = new Promise((resolve, reject) => {
-    promise.then(val => hasCanceled_ ? reject(CANCELATION_MESSAGE) : resolve(val));
-    promise.catch(reject);
+    // both outcomes are handled on one chain: a second, separate chain
+    // would reject on its own and surface as an unhandled rejection
+    promise.then(
+      val => hasCanceled_ ? reject(CANCELATION_MESSAGE) : resolve(val),
+      reject,
+    );
   });
 
   return (wrappedPromise.cancel = () => (hasCanceled_ = true), wrappedPromise);

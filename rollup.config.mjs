@@ -33,12 +33,9 @@ const productionPlugins = [
   terser({ mangle: false }),
 ];
 
-const external = ['state-local'];
-
 export default [
   {
     input: 'src/index.js',
-    external,
     output: {
       dir: 'lib/cjs/',
       format: 'cjs',
@@ -49,7 +46,6 @@ export default [
   },
   {
     input: 'src/index.js',
-    external,
     output: {
       dir: 'lib/es/',
       format: 'es',
