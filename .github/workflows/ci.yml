@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+# the workflow only reads the repository
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Lint, test, build, package (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      # actions are pinned to a commit; Dependabot updates the hash and the version comment
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      # install scripts of dependencies are not needed and are not run
+      - run: npm ci --ignore-scripts
+
+      - run: npm run lint
+
+      - run: npm test
+
+      - run: npm run build
+
+      # the published type definitions compile for a consumer and `Monaco` is not `any`
+      - run: npm run test:types
+
+      # the tarball `npm publish` would upload installs and loads with `require` and `import`
+      - run: npm run test:pack

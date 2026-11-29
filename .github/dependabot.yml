@@ -1,0 +1,25 @@
+version: 2
+
+updates:
+  # the package itself and the playground: one pull request a month for
+  # all minor and patch updates; a major update comes as its own pull request
+  - package-ecosystem: npm
+    directories:
+      - /
+      - /playground
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        patterns: ['*']
+        update-types: [minor, patch]
+
+  # the pinned actions in .github/workflows
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
